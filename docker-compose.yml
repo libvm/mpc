@@ -1,0 +1,53 @@
+﻿version: "3.8"
+services:
+  ttp:
+    build: .
+    container_name: ttp
+    command: ["python", "ttp.py"]
+    environment:
+      - RANK=0
+      - WORLD_SIZE=3
+      - MASTER_ADDR=ttp
+      - MASTER_PORT=29500
+    ports:
+      - "8000:8000"
+    volumes:
+      - ./volumes/triples:/triples
+    networks:
+      - mpcnet
+
+  party0:
+    build: .
+    container_name: party0
+    command: ["python", "party.py", "0"]
+    environment:
+      - RANK=1
+      - WORLD_SIZE=3
+      - MASTER_ADDR=ttp
+      - MASTER_PORT=29500
+    depends_on:
+      - ttp
+    volumes:
+      - ./volumes/triples:/triples
+    networks:
+      - mpcnet
+
+  party1:
+    build: .
+    container_name: party1
+    command: ["python", "party.py", "1"]
+    environment:
+      - RANK=2
+      - WORLD_SIZE=3
+      - MASTER_ADDR=ttp
+      - MASTER_PORT=29500
+    depends_on:
+      - ttp
+    volumes:
+      - ./volumes/triples:/triples
+    networks:
+      - mpcnet
+
+networks:
+  mpcnet:
+    driver: bridge
